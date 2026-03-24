@@ -15,10 +15,28 @@ export default function RatesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/rates').then(r => r.json()).then(d => {
-      if (d.success) { setRates(d.rates); setNames(d.names); setUpdatedAt(d.updatedAt); }
-      setLoading(false);
-    });
+    const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5003';
+
+    fetch(`${API_URL}/api/rates`)
+      .then(async (r) => {
+        if (!r.ok) {
+          const text = await r.text();
+          throw new Error(`HTTP ${r.status}: ${text}`);
+        }
+        return r.json();
+      })
+      .then((d) => {
+        if (d.success) {
+          setRates(d.rates || {});
+          setNames(d.names || {});
+          setUpdatedAt(d.updatedAt || null);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Rates fetch failed:', err);
+        setLoading(false);
+      });
   }, []);
 
   const getRate = (currency) => {
@@ -49,7 +67,6 @@ export default function RatesPage() {
           )}
         </div>
 
-        {/* Base currency selector */}
         <div className="rates-controls card">
           <div className="controls-left">
             <label className="label" style={{marginBottom:0}}>Base Currency</label>
@@ -74,7 +91,6 @@ export default function RatesPage() {
           />
         </div>
 
-        {/* Rates grid */}
         <div className="rates-grid">
           {currencies.map((c, i) => {
             const rate = getRate(c);
@@ -108,7 +124,6 @@ export default function RatesPage() {
           </div>
         )}
 
-        {/* Rate note */}
         <div className="rates-note card">
           <p>💡 <strong>Note:</strong> Rates shown are indicative. A 0.5% service fee applies on all exchanges. Rates are for reference only and subject to change. CurrEx Bank is an RBI authorised money changer.</p>
         </div>
