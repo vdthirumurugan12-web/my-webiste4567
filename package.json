@@ -29,8 +29,8 @@
     "nodemon": "^3.0.1"
   },
   "scripts": {
-    "start": "react-scripts --openssl-legacy-provider start",
-    "build": "react-scripts --openssl-legacy-provider build",
+    "start": "node node_modules/react-scripts/bin/react-scripts.js --openssl-legacy-provider start",
+    "build": "node node_modules/react-scripts/bin/react-scripts.js --openssl-legacy-provider build",
     "server": "node server.js",
     "server:dev": "nodemon server.js",
     "dev": "concurrently \"npm run server:dev\" \"npm run start\"",
